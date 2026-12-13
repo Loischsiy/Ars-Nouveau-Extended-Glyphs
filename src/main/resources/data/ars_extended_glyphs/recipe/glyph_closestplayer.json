@@ -1,0 +1,14 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "ars_nouveau:source_gem"},
+  {"item": "minecraft:compass"},
+  {"item": "ars_extended_glyphs:refined_magestone"},
+  {"item": "ars_extended_glyphs:refined_magestone"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_closestplayer"
+ }
+}

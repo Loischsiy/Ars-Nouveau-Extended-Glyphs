@@ -1,0 +1,20 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {"item": "ars_nouveau:earth_essence"},
+  {"item": "ars_nouveau:earth_essence"},
+  {"item": "ars_nouveau:earth_essence"},
+  {"item": "ars_nouveau:earth_essence"}
+ ],
+ "reagent": [
+  {
+   "item": "ars_extended_glyphs:blank_tablet_fragment"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "ars_extended_glyphs:earth_tablet_fragment"
+ },
+ "sourceCost": 1000
+}

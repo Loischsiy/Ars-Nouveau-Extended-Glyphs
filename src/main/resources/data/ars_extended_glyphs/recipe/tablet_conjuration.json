@@ -1,0 +1,24 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {"item": "ars_nouveau:wilden_tribute"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "ars_nouveau:conjuration_essence"}
+ ],
+ "reagent": [
+  {
+   "item": "ars_extended_glyphs:blank_tablet"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "ars_extended_glyphs:conjuration_tablet"
+ },
+ "sourceCost": 5000
+}

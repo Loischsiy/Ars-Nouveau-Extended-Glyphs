@@ -2,29 +2,23 @@ package com.insider.ars_extended_glyphs.item;
 
 import com.hollingsworth.arsnouveau.api.spell.SpellSchool;
 import com.hollingsworth.arsnouveau.common.items.curios.AbstractManaCurio;
-import com.insider.ars_extended_glyphs.Main;
-import com.insider.ars_extended_glyphs.registry.ModRegistry;
-import net.minecraft.ChatFormatting;
+import com.insider.ars_extended_glyphs.registry.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 
-public class Tablet extends AbstractManaCurio implements ICurioItem {
+/** Tablet of <school>. Ported from item/Tablet.java of the 1.20.1 branch (1.9): values unchanged. */
+public class Tablet extends AbstractManaCurio {
+    private final SpellSchool school;
+
     public Tablet(SpellSchool sch) {
         school = sch;
     }
-    private final SpellSchool school;
+
     public SpellSchool getSchool() {
         return school;
     }
@@ -40,13 +34,15 @@ public class Tablet extends AbstractManaCurio implements ICurioItem {
     }
 
     @Override
-    public Rarity getRarity(ItemStack pStack) {
-        return ModRegistry.UNIQUE_RARITY;
+    public ItemStack getDefaultInstance() {
+        ItemStack stack = new ItemStack(this);
+        stack.set(net.minecraft.core.component.DataComponents.RARITY, Registry.UNIQUE_RARITY);
+        return stack;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip2, TooltipFlag flagIn) {
-        super.appendHoverText(stack, worldIn, tooltip2, flagIn);
-        tooltip2.add(Component.translatable("tooltip.aeg.tablet"));
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        tooltip.add(Component.translatable("tooltip.aeg.tablet"));
     }
 }

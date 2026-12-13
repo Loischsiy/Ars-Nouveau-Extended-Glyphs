@@ -1,0 +1,15 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "minecraft:anvil"},
+  {"item": "ars_extended_glyphs:refined_magestone"},
+  {"item": "minecraft:netherite_ingot"},
+  {"item": "minecraft:netherite_ingot"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_repair"
+ }
+}

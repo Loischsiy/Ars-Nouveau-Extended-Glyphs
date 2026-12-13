@@ -1,0 +1,22 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {"item": "minecraft:obsidian"},
+  {"item": "ars_extended_glyphs:refined_magestone"},
+  {"item": "ars_extended_glyphs:refined_magestone"},
+  {"item": "minecraft:blaze_rod"},
+  {"item": "minecraft:blaze_rod"},
+  {"item": "ars_nouveau:source_gem_block"}
+ ],
+ "reagent": [
+  {
+   "item": "ars_nouveau:dull_trinket"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "ars_extended_glyphs:amulet_of_greater_mana_power"
+ },
+ "sourceCost": 5000
+}

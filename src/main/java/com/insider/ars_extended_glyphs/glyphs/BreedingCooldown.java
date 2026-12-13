@@ -1,6 +1,7 @@
 package com.insider.ars_extended_glyphs.glyphs;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.insider.ars_extended_glyphs.ArsExtendedGlyphs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -8,16 +9,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
 
-import static com.insider.ars_extended_glyphs.Main.prefix;
+/**
+ * Fertility. Ported from glyphs/BreedingCooldown.java of the 1.20.1 branch (1.9): values and logic unchanged.
+ * Registry id stays "glyph_fertility", display name stays "Fertility".
+ */
+public class BreedingCooldown extends PortEffect {
 
-public class BreedingCooldown extends AbstractEffect {
-
-    public static BreedingCooldown INSTANCE = new BreedingCooldown(prefix("glyph_fertility"), "Fertility");
+    public static BreedingCooldown INSTANCE = new BreedingCooldown(ArsExtendedGlyphs.prefix("glyph_fertility"), "Fertility");
 
     public BreedingCooldown(ResourceLocation tag, String description) {
         super(tag, description);
@@ -37,7 +40,7 @@ public class BreedingCooldown extends AbstractEffect {
                 return;
 
             if (entity.isBaby()) {
-                entity.setAge((int) (entity.getAge()/1.25));
+                entity.setAge((int) (entity.getAge() / 1.25));
             } else {
                 entity.setAge(0);
             }
@@ -46,16 +49,17 @@ public class BreedingCooldown extends AbstractEffect {
         }
     }
 
-
     @Nonnull
     @Override
     public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf();
     }
+
     @Override
     public SpellTier defaultTier() {
         return SpellTier.THREE;
     }
+
     @Nonnull
     @Override
     public Set<SpellSchool> getSchools() {
@@ -63,7 +67,7 @@ public class BreedingCooldown extends AbstractEffect {
     }
 
     @Override
-    public void buildConfig(ForgeConfigSpec.Builder builder) {
+    public void buildConfig(ModConfigSpec.Builder builder) {
         super.buildConfig(builder);
     }
 }

@@ -1,0 +1,13 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "ars_nouveau:abjuration_essence"},
+  {"item": "minecraft:enchanted_golden_apple"},
+  {"item": "ars_extended_glyphs:refined_magestone"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_absorption"
+ }
+}

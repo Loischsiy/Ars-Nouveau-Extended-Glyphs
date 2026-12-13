@@ -5,6 +5,8 @@ import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
+import com.insider.ars_extended_glyphs.ArsExtendedGlyphs;
+import com.insider.ars_extended_glyphs.PortConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,13 +19,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
 import javax.annotation.Nonnull;
+import java.util.Map;
 import java.util.Set;
 
-import static com.insider.ars_extended_glyphs.Main.prefix;
+/**
+ * Transmute. Ported from glyphs/Transmute.java of the 1.20.1 branch (1.9): values and logic unchanged.
+ */
+public class Transmute extends PortEffect {
 
-public class Transmute extends AbstractEffect {
-
-    public static Transmute INSTANCE = new Transmute(prefix("glyph_transmute"), "Transmute");
+    public static Transmute INSTANCE = new Transmute(ArsExtendedGlyphs.prefix("glyph_transmute"), "Transmute");
 
     public Transmute(ResourceLocation tag, String description) {
         super(tag, description);
@@ -55,6 +59,7 @@ public class Transmute extends AbstractEffect {
             Items.EMERALD,
             Items.COPPER_INGOT
     };
+
     @Override
     public void onResolve(HitResult rayTraceResult, Level world, @Nonnull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         super.onResolve(rayTraceResult, world, shooter, spellStats, spellContext, resolver);
@@ -73,21 +78,20 @@ public class Transmute extends AbstractEffect {
                 var itemCount = rng.nextInt(3 + spellStats.getBuffCount(AugmentFortune.INSTANCE)) + 1;
                 ItemStack item;
 
-                if (spellStats.getBuffCount(AugmentExtreme.INSTANCE)>0) {
+                if (spellStats.getBuffCount(AugmentExtreme.INSTANCE) > 0) {
                     item = new ItemStack(extremeItems[rng.nextInt(extremeItems.length)], itemCount);
-                }else{
+                } else {
                     item = new ItemStack(potItems[rng.nextInt(potItems.length)], itemCount);
                 }
 
                 p.getInventory().add(item);
                 world.playSound(null, p.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0f, 1.0f);
 
-            }else{
+            } else {
                 spellContext.setCanceled(true);
             }
         }
     }
-
 
     @Nonnull
     @Override
@@ -95,15 +99,23 @@ public class Transmute extends AbstractEffect {
         return augmentSetOf(AugmentFortune.INSTANCE, AugmentExtreme.INSTANCE);
     }
 
+    /** Limits of 1.9: at most two Fortune and one of anything else (Extreme). With strict balance off the "augment_limits" entry applies. */
     @Override
     public int getAugmentLimit(ResourceLocation augmentTag) {
-        return (augmentTag==AugmentFortune.INSTANCE.getRegistryName()) ? 2 : 1;
+        return PortConfig.strictBalance() ? (augmentTag.equals(AugmentFortune.INSTANCE.getRegistryName()) ? 2 : 1) : super.getAugmentLimit(augmentTag);
+    }
+
+    @Override
+    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+        defaults.put(AugmentFortune.INSTANCE.getRegistryName(), 2);
+        defaults.put(AugmentExtreme.INSTANCE.getRegistryName(), 1);
     }
 
     @Override
     public SpellTier defaultTier() {
         return SpellTier.TWO;
     }
+
     @Nonnull
     @Override
     public Set<SpellSchool> getSchools() {

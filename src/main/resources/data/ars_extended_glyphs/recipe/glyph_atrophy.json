@@ -1,0 +1,16 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "ars_nouveau:manipulation_essence"},
+  {"item": "ars_extended_glyphs:refined_magestone"},
+  {"item": "minecraft:blaze_rod"},
+  {"item": "minecraft:fermented_spider_eye"},
+  {"item": "minecraft:redstone"},
+  {"item": "minecraft:glowstone_dust"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_atrophy"
+ }
+}

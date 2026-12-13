@@ -1,11 +1,11 @@
 {
-  "type": "ars_extended_glyphs:include_tablet",
-  "conditions": [
-    {
-      "condition": "forge:loot_table_id",
-      "loot_table_id": "minecraft:chests/nether_bridge"
-    }
-  ],
-  "item": "ars_extended_glyphs:blank_tablet",
-  "rarity": 0.6
+ "type": "ars_extended_glyphs:include_tablet",
+ "conditions": [
+  {
+   "condition": "neoforge:loot_table_id",
+   "loot_table_id": "minecraft:chests/nether_bridge"
+  }
+ ],
+ "item": "ars_extended_glyphs:blank_tablet",
+ "rarity": 0.6
 }

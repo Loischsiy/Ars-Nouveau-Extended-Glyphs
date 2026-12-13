@@ -1,0 +1,14 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 55,
+ "inputs": [
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "minecraft:redstone_torch"},
+  {"item": "minecraft:netherrack"},
+  {"item": "minecraft:gold_block"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_herobrine"
+ }
+}

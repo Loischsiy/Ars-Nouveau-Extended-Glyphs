@@ -1,0 +1,17 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {"item": "minecraft:lapis_block"}
+ ],
+ "reagent": [
+  {
+   "item": "ars_nouveau:source_gem_block"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "ars_extended_glyphs:magestone"
+ },
+ "sourceCost": 0
+}

@@ -1,6 +1,7 @@
 package com.insider.ars_extended_glyphs.glyphs;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.insider.ars_extended_glyphs.ArsExtendedGlyphs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -10,16 +11,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
 
-import static com.insider.ars_extended_glyphs.Main.prefix;
+/**
+ * Return to Spawn. Ported from glyphs/ReturnHome.java of the 1.20.1 branch (1.9): values and logic unchanged.
+ */
+public class ReturnHome extends PortEffect {
 
-public class ReturnHome extends AbstractEffect {
-
-    public static ReturnHome INSTANCE = new ReturnHome(prefix("glyph_returnhome"), "Return to Spawn");
+    public static ReturnHome INSTANCE = new ReturnHome(ArsExtendedGlyphs.prefix("glyph_returnhome"), "Return to Spawn");
 
     public ReturnHome(ResourceLocation tag, String description) {
         super(tag, description);
@@ -31,15 +32,16 @@ public class ReturnHome extends AbstractEffect {
     }
 
     @Override
-    public void onResolveEntity(EntityHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
+    public void onResolveEntity(EntityHitResult rayTraceResult, Level world, @Nonnull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         super.onResolveEntity(rayTraceResult, world, shooter, spellStats, spellContext, resolver);
-        if (rayTraceResult.getEntity() instanceof ServerPlayer player) {
+
+        if (rayTraceResult.getEntity() instanceof ServerPlayer player && world instanceof ServerLevel serverLevel) {
             BlockPos homePos = player.getRespawnPosition();
             float homeYaw = player.getRespawnAngle();
-            ServerLevel homeDim = world.getServer().getLevel(player.getRespawnDimension());
-            if (homeDim!=null && homePos!=null) {
+            ServerLevel homeDim = serverLevel.getServer().getLevel(player.getRespawnDimension());
+            if (homeDim != null && homePos != null) {
                 BlockPos prevPos = player.blockPosition();
-                player.teleportTo(homeDim, homePos.getX()+.5, homePos.getY()+.6D, homePos.getZ()+.5, homeYaw, 0f);
+                player.teleportTo(homeDim, homePos.getX() + .5, homePos.getY() + .6D, homePos.getZ() + .5, homeYaw, 0f);
                 world.playSound(null, prevPos, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.3F, 1.0F);
             }
         }
@@ -50,10 +52,12 @@ public class ReturnHome extends AbstractEffect {
     public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf();
     }
+
     @Override
     public SpellTier defaultTier() {
         return SpellTier.TWO;
     }
+
     @Nonnull
     @Override
     public Set<SpellSchool> getSchools() {

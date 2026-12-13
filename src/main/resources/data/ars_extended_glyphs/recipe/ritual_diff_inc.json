@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "ars_nouveau:red_archwood_log"
+  },
+  {
+   "item": "minecraft:blaze_powder"
+  },
+  {
+   "item": "minecraft:gunpowder"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "ars_extended_glyphs:ritual_difficulty_increase"
+ }
+}

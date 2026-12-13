@@ -1,0 +1,60 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 27,
+ "inputs": [
+  {"item": "ars_nouveau:manipulation_essence"},
+  [
+    {
+     "item": "minecraft:black_bed"
+    },
+    {
+     "item": "minecraft:blue_bed"
+    },
+    {
+     "item": "minecraft:brown_bed"
+    },
+    {
+     "item": "minecraft:cyan_bed"
+    },
+    {
+     "item": "minecraft:gray_bed"
+    },
+    {
+     "item": "minecraft:green_bed"
+    },
+    {
+     "item": "minecraft:light_blue_bed"
+    },
+    {
+     "item": "minecraft:light_gray_bed"
+    },
+    {
+     "item": "minecraft:lime_bed"
+    },
+    {
+     "item": "minecraft:magenta_bed"
+    },
+    {
+     "item": "minecraft:orange_bed"
+    },
+    {
+     "item": "minecraft:pink_bed"
+    },
+    {
+     "item": "minecraft:purple_bed"
+    },
+    {
+     "item": "minecraft:red_bed"
+    },
+    {
+     "item": "minecraft:yellow_bed"
+    }
+   ],
+  {"item": "minecraft:feather"},
+  {"item": "minecraft:ender_pearl"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_returnhome"
+ }
+}

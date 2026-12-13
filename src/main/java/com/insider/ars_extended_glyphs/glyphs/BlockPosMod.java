@@ -1,6 +1,7 @@
 package com.insider.ars_extended_glyphs.glyphs;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.insider.ars_extended_glyphs.ArsExtendedGlyphs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -14,10 +15,13 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nonnull;
 import java.util.Set;
 
-import static com.insider.ars_extended_glyphs.Main.prefix;
+/**
+ * Above. Ported from glyphs/BlockPosMod.java of the 1.20.1 branch (1.9): values and logic unchanged.
+ * It redirects the rest of the spell one block above the resolved position.
+ */
+public class BlockPosMod extends PortEffect {
 
-public class BlockPosMod extends AbstractEffect {
-    public static BlockPosMod INSTANCE = new BlockPosMod(prefix("glyph_above"), "Above");
+    public static BlockPosMod INSTANCE = new BlockPosMod(ArsExtendedGlyphs.prefix("glyph_above"), "Above");
 
     public BlockPosMod(ResourceLocation tag, String description) {
         super(tag, description);
@@ -28,7 +32,7 @@ public class BlockPosMod extends AbstractEffect {
         spellContext.setCanceled(true);
         SpellContext newContext = resolver.spellContext.clone().withSpell(spellContext.getRemainingSpell());
         BlockPos pos = rayTraceResult.getBlockPos();
-        resolver.getNewResolver(newContext.clone()).onResolveEffect(world, new BlockHitResult(new Vec3(pos.getX(), pos.getY()+1, pos.getZ()), Direction.UP, new BlockPos(pos.getX(), pos.getY()+1, pos.getZ()), false));
+        resolver.getNewResolver(newContext.clone()).onResolveEffect(world, new BlockHitResult(new Vec3(pos.getX(), pos.getY() + 1, pos.getZ()), Direction.UP, new BlockPos(pos.getX(), pos.getY() + 1, pos.getZ()), false));
     }
 
     @Override
@@ -36,7 +40,7 @@ public class BlockPosMod extends AbstractEffect {
         spellContext.setCanceled(true);
         SpellContext newContext = resolver.spellContext.clone().withSpell(spellContext.getRemainingSpell());
         BlockPos pos = rayTraceResult.getEntity().getOnPos();
-        resolver.getNewResolver(newContext.clone()).onResolveEffect(world, new BlockHitResult(new Vec3(pos.getX(), pos.getY()+1, pos.getZ()), Direction.UP, new BlockPos(pos.getX(), pos.getY()+1, pos.getZ()), false));
+        resolver.getNewResolver(newContext.clone()).onResolveEffect(world, new BlockHitResult(new Vec3(pos.getX(), pos.getY() + 1, pos.getZ()), Direction.UP, new BlockPos(pos.getX(), pos.getY() + 1, pos.getZ()), false));
     }
 
     @Override
@@ -44,8 +48,9 @@ public class BlockPosMod extends AbstractEffect {
         return 0;
     }
 
+    @Nonnull
     @Override
-    protected @NotNull Set<SpellSchool> getSchools() {
+    public Set<SpellSchool> getSchools() {
         return setOf(SpellSchools.MANIPULATION);
     }
 

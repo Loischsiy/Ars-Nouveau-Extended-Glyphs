@@ -1,0 +1,16 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "ars_nouveau:conjuration_essence"},
+  {"item": "minecraft:hay_block"},
+  {"item": "minecraft:golden_carrot"},
+  {"item": "minecraft:bone_meal"},
+  {"item": "minecraft:bone_meal"},
+  {"item": "minecraft:bone_meal"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_summonwildlife"
+ }
+}

@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketANEffect;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
+import com.insider.ars_extended_glyphs.ArsExtendedGlyphs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -19,19 +20,23 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.Nonnull;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import static com.insider.ars_extended_glyphs.Main.prefix;
+/**
+ * Closest Player (spell form). Ported from glyphs/MethodClosestPlayer.java of the 1.20.1 branch (1.9): values and logic unchanged.
+ * It works as a form: the rest of the spell resolves on the nearest player within 16 * (AOE + 1) blocks.
+ */
+public class MethodClosestPlayer extends PortCastMethod {
 
-public class MethodClosestPlayer extends AbstractCastMethod {
-    public static MethodClosestPlayer INSTANCE = new MethodClosestPlayer(prefix("glyph_closestplayer"), "Closest Player");
+    public static MethodClosestPlayer INSTANCE = new MethodClosestPlayer(ArsExtendedGlyphs.prefix("glyph_closestplayer"), "Closest Player");
 
     public MethodClosestPlayer(ResourceLocation tag, String description) {
         super(tag, description);
     }
 
-    private Player getNearestPlayer(LivingEntity requester, EntityGetter getter, double pDistance, @javax.annotation.Nullable Predicate<Entity> pPredicate) {
+    private Player getNearestPlayer(LivingEntity requester, EntityGetter getter, double pDistance, @Nullable Predicate<Entity> pPredicate) {
         double pX = requester.getX();
         double pY = requester.getY();
         double pZ = requester.getZ();
@@ -39,7 +44,7 @@ public class MethodClosestPlayer extends AbstractCastMethod {
         double d0 = -1.0D;
         Player player = null;
 
-        for(Player player1 : getter.players()) {
+        for (Player player1 : getter.players()) {
             if (player1 != requester && (pPredicate == null || pPredicate.test(player1))) {
                 double d1 = player1.distanceToSqr(pX, pY, pZ);
                 if ((pDistance < 0.0D || d1 < pDistance * pDistance) && (d0 == -1.0D || d1 < d0)) {
@@ -51,14 +56,16 @@ public class MethodClosestPlayer extends AbstractCastMethod {
 
         return player;
     }
+
     @Override
     public CastResolveType onCast(@Nullable ItemStack stack, LivingEntity playerEntity, Level world, SpellStats spellStats, SpellContext context, SpellResolver resolver) {
-        Player nearestPlayer = getNearestPlayer(playerEntity, world, 16*(spellStats.getAoeMultiplier()+1), EntitySelector.NO_CREATIVE_OR_SPECTATOR);
-        if (nearestPlayer!=null) {
+        Player nearestPlayer = getNearestPlayer(playerEntity, world, 16 * (spellStats.getAoeMultiplier() + 1), EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        if (nearestPlayer != null) {
             resolver.onResolveEffect(playerEntity.getCommandSenderWorld(), new EntityHitResult(nearestPlayer));
-            Networking.sendToNearby(playerEntity.level(), playerEntity, new PacketANEffect(PacketANEffect.EffectType.TIMED_HELIX, playerEntity.blockPosition()));
+            // 1.21.1: AN renamed sendToNearby to sendToNearbyClient (same target: players tracking the entity's chunk).
+            Networking.sendToNearbyClient(playerEntity.level(), playerEntity, new PacketANEffect(PacketANEffect.EffectType.TIMED_HELIX, playerEntity.blockPosition()));
             return CastResolveType.SUCCESS;
-        }else{
+        } else {
             return CastResolveType.FAILURE;
         }
     }
@@ -83,8 +90,9 @@ public class MethodClosestPlayer extends AbstractCastMethod {
         return 100;
     }
 
+    @Nonnull
     @Override
-    protected @NotNull Set<AbstractAugment> getCompatibleAugments() {
+    public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentAOE.INSTANCE);
     }
 
@@ -93,6 +101,7 @@ public class MethodClosestPlayer extends AbstractCastMethod {
         return SpellTier.TWO;
     }
 
+    /** The original returns TWO here unconditionally (no config tier). Kept as is. */
     @Override
     public SpellTier getConfigTier() {
         return SpellTier.TWO;

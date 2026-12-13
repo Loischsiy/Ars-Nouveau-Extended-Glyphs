@@ -1,0 +1,14 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 55,
+ "inputs": [
+  {"item": "ars_nouveau:abjuration_essence"},
+  {"item": "minecraft:blaze_rod"},
+  {"item": "ars_extended_glyphs:magestone"},
+  {"item": "minecraft:shield"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_shield"
+ }
+}

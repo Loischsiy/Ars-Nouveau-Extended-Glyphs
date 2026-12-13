@@ -1,0 +1,13 @@
+{
+ "type": "ars_nouveau:glyph",
+ "exp": 160,
+ "inputs": [
+  {"item": "minecraft:gunpowder"},
+  {"item": "minecraft:blaze_powder"},
+  {"item": "minecraft:rabbit_foot"}
+ ],
+ "output": {
+  "count": 1,
+  "id": "ars_extended_glyphs:glyph_extreme"
+ }
+}

@@ -2,41 +2,33 @@ package com.insider.ars_extended_glyphs.item;
 
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
-import com.hollingsworth.arsnouveau.api.sound.ConfiguredSpellSound;
-import com.hollingsworth.arsnouveau.api.sound.SpellSound;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.IWrappedCaster;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.LivingCaster;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.PlayerCaster;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
-import com.hollingsworth.arsnouveau.common.crafting.recipes.IDyeable;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDurationDown;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentExtendTime;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
-import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import com.insider.ars_extended_glyphs.ArsNouveauRegistry;
+import com.insider.ars_extended_glyphs.PortConfig;
+import com.insider.ars_extended_glyphs.PortLog;
 import com.insider.ars_extended_glyphs.glyphs.Repair;
-import com.mojang.blaze3d.platform.InputConstants;
+import com.insider.ars_extended_glyphs.registry.Registry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -45,73 +37,81 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
+/**
+ * Spell Recursor (Spell Essence). Ported from item/PassiveCast.java of the 1.20.1 branch (1.9).
+ * Differences required by the 1.21.1 API and TZ FR-05: NBT -> data component, scribing through
+ * ICasterTool.scribeModifiedSpell, casting on the server only, an empty spell does nothing.
+ */
 public class PassiveCast extends Item implements ICasterTool {
-    private int speed = 5;
-    public PassiveCast(Properties pProperties, int spellSpeed) {
-        super(pProperties);
+    private final int speed;
+
+    public PassiveCast(Properties properties, int spellSpeed) {
+        super(properties);
         speed = spellSpeed;
     }
-    private long getTickSpeed(ItemStack pStack){
-        CompoundTag tag = pStack.getOrCreateTag();
-        long tSpeed = tag.getInt("invTickSpeed");
-        return (speed + Math.max(-9, tSpeed) * 20L);
-    }
-    private boolean getEnabled(ItemStack pStack){
-        CompoundTag tag = pStack.getOrCreateTag();
-        return tag.getBoolean("canTick");
+
+    private long getTickSpeed(ItemStack stack) {
+        return (speed + Math.max(-9, SpellEssenceData.get(stack).tickSpeedModifier()) * 20L);
     }
 
     @Override
-    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
-        if (getEnabled(pStack) && (pEntity instanceof LivingEntity ent)) {
-            ISpellCaster caster = getSpellCaster(pStack);
-            Spell spell = caster.getSpell();
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        // The port casts on the server only (FR-05); the original also ran a client branch here.
+        if (level.isClientSide() || !(entity instanceof LivingEntity living)) {
+            return;
+        }
+        SpellEssenceData data = SpellEssenceData.get(stack);
+        if (!data.enabled()) {
+            return;
+        }
+        AbstractCaster<?> caster = getSpellCaster(stack);
+        if (caster == null) {
+            return;
+        }
+        Spell spell = caster.getSpell();
+        if (spell == null || spell.mutable().recipe.isEmpty()) {
+            // FR-05: an empty spell does nothing and logs nothing.
+            return;
+        }
+        if (level.getGameTime() % getTickSpeed(stack) != 0 || stack.getDamageValue() >= stack.getMaxDamage() - 1) {
+            return;
+        }
 
-            // This is a kinda hacky solution, but I also hate that the spell doesn't get cast when looking at Block Entities - so I don't care.
-            if (pLevel.getGameTime() % getTickSpeed(pStack) == 0 && pStack.getDamageValue() < pStack.getMaxDamage()-1){
-                InteractionHand handIn = InteractionHand.MAIN_HAND;
-                if (pLevel.isClientSide) {
-                    spell = caster.modifySpellBeforeCasting(pLevel, ent, handIn, spell);
-                }
-
-                IWrappedCaster wrappedCaster = ent instanceof Player pCaster ? new PlayerCaster(pCaster) : new LivingCaster(ent);
-                Player player = ent instanceof Player thisPlayer ? thisPlayer : ANFakePlayer.getPlayer((ServerLevel) pLevel);
-                SpellResolver resolver = caster.getSpellResolver(new SpellContext(pLevel, spell, ent, wrappedCaster, pStack), pLevel, player, handIn);
-                if (resolver.onCastOnEntity(pStack, ent, handIn)) {
-                    caster.playSound(ent.getOnPos(), pLevel, ent, caster.getCurrentSound(), SoundSource.PLAYERS);
-                    if (ent instanceof ServerPlayer serverPlayer){
-                        pStack.hurt(1, pLevel.random, serverPlayer);
-                    }
-                }
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        IWrappedCaster wrappedCaster = living instanceof Player playerCaster ? new PlayerCaster(playerCaster) : new LivingCaster(living);
+        Player player = living instanceof Player thisPlayer ? thisPlayer : ANFakePlayer.getPlayer((ServerLevel) level);
+        SpellResolver resolver = caster.getSpellResolver(new SpellContext(level, spell, living, wrappedCaster, stack), level, player, hand);
+        boolean success = resolver.onCastOnEntity(stack, living, hand);
+        if (PortConfig.debugLogging()) {
+            PortLog.essenceTick(stack, spell, success);
+        }
+        if (success) {
+            // Same call as the original; the method is deprecated in 5.13.4 but its body is unchanged.
+            caster.playSound(living.getOnPos(), level, living, caster.getCurrentSound(), SoundSource.PLAYERS);
+            if (living instanceof ServerPlayer serverPlayer) {
+                stack.hurtAndBreak(1, (ServerLevel) level, serverPlayer, broken -> {
+                });
             }
         }
     }
-
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return enchantment == Enchantments.UNBREAKING;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack pStack) {
+    public boolean isEnchantable(ItemStack stack) {
         return true;
     }
 
     @Override
-    public boolean isValidRepairItem(@NotNull ItemStack pToRepair, ItemStack pRepair) {
-        return (pRepair.getItem() == ItemsRegistry.SOURCE_GEM.get());
+    public boolean isValidRepairItem(@NotNull ItemStack toRepair, ItemStack repair) {
+        return repair.getItem() == ItemsRegistry.SOURCE_GEM.get();
     }
 
     @Override
-    public boolean setSpell(ISpellCaster caster, Player player, InteractionHand hand, ItemStack stack, Spell spell) {
-        ArrayList<AbstractSpellPart> recipe = new ArrayList<>();
+    public void scribeModifiedSpell(AbstractCaster<?> caster, Player player, InteractionHand hand, ItemStack stack, Spell.Mutable spell) {
+        List<AbstractSpellPart> recipe = new ArrayList<>();
         recipe.add(MethodSelf.INSTANCE);
-        CompoundTag tag = stack.getOrCreateTag();
         int newSpeed = 0;
         boolean finishedFirst = false;
-        for (AbstractSpellPart part: spell.recipe) {
+        for (AbstractSpellPart part : spell.recipe) {
             if (!finishedFirst && part == AugmentExtendTime.INSTANCE) {
                 newSpeed++;
             } else if (!finishedFirst && part == AugmentDurationDown.INSTANCE) {
@@ -122,42 +122,43 @@ public class PassiveCast extends Item implements ICasterTool {
                     recipe.add(part);
             }
         }
-        tag.putInt("invTickSpeed", newSpeed);
-        tag.putInt("color", player.getRandom().nextInt());
-        spell.recipe = recipe;
+        stack.set(Registry.SPELL_ESSENCE.get(), new SpellEssenceData(newSpeed, SpellEssenceData.get(stack).enabled(), player.getRandom().nextInt()));
+        spell.setRecipe(recipe);
         spell.sound = caster.getSound(caster.getCurrentSlot());
         spell.color = caster.getColor(caster.getCurrentSlot());
-        return ICasterTool.super.setSpell(caster, player, hand, stack, spell);
+        ICasterTool.super.scribeModifiedSpell(caster, player, hand, stack, spell);
     }
 
     @Override
-    public boolean isScribedSpellValid(ISpellCaster caster, Player player, InteractionHand hand, ItemStack stack, Spell spell) {
-        return spell.recipe.stream().noneMatch(s -> s instanceof AbstractCastMethod);
+    public boolean isScribedSpellValid(AbstractCaster<?> caster, Player player, InteractionHand hand, ItemStack stack, Spell spell) {
+        return spell.mutable().recipe.stream().noneMatch(s -> s instanceof AbstractCastMethod);
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
-        pTooltipComponents.add(Component.literal("Rate: " + (getTickSpeed(pStack)/20) + " second(s)")
-                .withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)));
-        pTooltipComponents.add(Component.literal("Status: " + (getEnabled(pStack) ? "Enabled" : "Disabled"))
-                .withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)));
-        if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
-            pTooltipComponents.add(Component.translatable("aeg.passive_caster.desc"));
-            pTooltipComponents.add(Component.translatable("aeg.passive_caster.desc2"));
-        }else{
-            pTooltipComponents.add(Component.translatable("tooltip.aeg.await"));
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        SpellEssenceData data = SpellEssenceData.get(stack);
+        tooltip.add(Component.translatable("aeg.passive_caster.rate", getTickSpeed(stack) / 20).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable(data.enabled() ? "aeg.passive_caster.status.enabled" : "aeg.passive_caster.status.disabled").withStyle(ChatFormatting.GOLD));
+        if (flag.hasShiftDown()) {
+            tooltip.add(Component.translatable("aeg.passive_caster.desc"));
+            tooltip.add(Component.translatable("aeg.passive_caster.desc2"));
+        } else {
+            tooltip.add(Component.translatable("tooltip.aeg.await"));
         }
-        pTooltipComponents.add(Component.empty());
-        getInformation(pStack,pLevel,pTooltipComponents,pIsAdvanced);
-        super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
+        tooltip.add(Component.empty());
+        getInformation(stack, context, tooltip, flag);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
-        CompoundTag tag = pPlayer.getItemInHand(pUsedHand).getOrCreateTag();
-        tag.putBoolean("canTick", !tag.getBoolean("canTick"));
-        PortUtil.sendMessageNoSpam(pPlayer, Component.translatable(tag.getBoolean("canTick") ? "aeg.passive_caster_on" : "aeg.passive_caster_off")
-                .withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)));
-        return super.use(pLevel, pPlayer, pUsedHand);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        if (!level.isClientSide()) {
+            ItemStack stack = player.getItemInHand(usedHand);
+            SpellEssenceData data = SpellEssenceData.get(stack);
+            boolean enabled = !data.enabled();
+            stack.set(Registry.SPELL_ESSENCE.get(), data.withEnabled(enabled));
+            PortUtil.sendMessageNoSpam(player, Component.translatable(enabled ? "aeg.passive_caster_on" : "aeg.passive_caster_off")
+                    .withStyle(ChatFormatting.GOLD));
+        }
+        return InteractionResultHolder.pass(player.getItemInHand(usedHand));
     }
 }
